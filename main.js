@@ -3,7 +3,7 @@ import { Blade } from './cut.js';
 import { SCENES } from './scenes.js';
 
 const $ = id => document.getElementById(id), cv = $('c'), ctx = cv.getContext('2d');
-let W, H, S = 50, GY, dpr = 1, world, sc = 0, scene, cuts = 0, slow = false, bg, shake = 0, started = false;
+let W, H, S = 50, GY, dpr = 1, world, sc = 0, scene, cuts = 0, slow = false, bg, shake = 0;
 const parts = [], flashes = [], trails = [], ptrs = new Map();
 
 function load(i) {
@@ -44,7 +44,7 @@ function paintBg() {
 
 const wp = e => ({ x: (e.clientX - W / 2) / S, y: (GY - e.clientY) / S });
 cv.addEventListener('pointerdown', e => {
-  if (!started) return; cv.setPointerCapture(e.pointerId);
+  if (!window.samuraiStarted) return; cv.setPointerCapture(e.pointerId);
   const p = wp(e), t = performance.now(), tr = [{ x: e.clientX, y: e.clientY, t }]; trails.push(tr);
   ptrs.set(e.pointerId, { b: new Blade(world, p.x, p.y), tr, p, t });
 });
@@ -119,13 +119,7 @@ function frame(t) {
   requestAnimationFrame(frame);
 }
 
-$('begin').onclick = () => { started = true; $('splash').classList.add('off'); };
 $('reset').onclick = () => load(sc);
 $('scene').onclick = () => load(sc + 1);
 $('slow').onclick = e => { slow = !slow; e.currentTarget.setAttribute('aria-pressed', slow); };
-let dip; addEventListener('beforeinstallprompt', e => { e.preventDefault(); dip = e; $('install').hidden = false; });
-$('install').onclick = async () => { dip.prompt(); await dip.userChoice; $('install').hidden = true; };
-if (/iphone|ipad/i.test(navigator.userAgent) && !navigator.standalone) $('ios').hidden = false;
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
-
 resize(); load(0); requestAnimationFrame(t => { last = t; frame(t); });
